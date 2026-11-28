@@ -1,0 +1,3 @@
+[{"ifindex":1,"ifname":"lo","flags":["LOOPBACK","UP","LOWER_UP"],"mtu":65536,"operstate":"UNKNOWN","address":"00:00:00:00:00:00","addr_info":[{"family":"inet","local":"127.0.0.1","prefixlen":8}]},
+{"ifindex":2,"ifname":"eno1","flags":["BROADCAST","MULTICAST","UP","LOWER_UP"],"mtu":1500,"operstate":"UP","address":"3c:fd:fe:aa:bb:02","addr_info":[{"family":"inet","local":"192.168.20.11","prefixlen":24},{"family":"inet6","local":"2001:db8:20::11","prefixlen":64}]},
+{"ifindex":3,"ifname":"bond0","flags":["BROADCAST","MULTICAST","UP","LOWER_UP"],"mtu":9000,"operstate":"UP","address":"3c:fd:fe:aa:bb:01","addr_info":[{"family":"inet","local":"10.20.0.11","prefixlen":24}]}]

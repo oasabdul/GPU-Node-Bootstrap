@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gpu-node-bootstrap"
+version = "0.1.0"
+description = "Discover, validate, configure, and report NVIDIA GPU node readiness for AI inference"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Abdul Rahman", email = "intija234@gmail.com" }]
+keywords = ["nvidia", "gpu", "cuda", "docker", "dcgm", "inference", "bootstrap"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Systems Administration",
+]
+dependencies = [
+  "typer>=0.29,<0.30",
+  "pydantic>=2.9,<3.0",
+  "rich>=13.9,<15.0",
+  "PyYAML>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+system = ["psutil>=6.0,<8.0"]
+dev = [
+  "pytest>=8.3,<9.0",
+  "pytest-cov>=6.0,<8.0",
+  "ruff>=0.11,<0.15",
+  "mypy>=1.14,<2.0",
+  "types-PyYAML>=6.0.12",
+]
+
+[project.scripts]
+gpu-bootstrap = "gpu_node_bootstrap.cli.main:main"
+
+[project.urls]
+Documentation = "https://github.com/oasabdul/gpu-node-bootstrap#readme"
+Repository = "https://github.com/oasabdul/gpu-node-bootstrap"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gpu_node_bootstrap"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/docs",
+  "/examples",
+  "/deploy",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/LICENSE",
+  "/VERSION",
+  "/Makefile",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = [".venv", "dist", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: requires a disposable Ubuntu host or container and may change system state",
+  "gpu: requires real NVIDIA GPU hardware and driver",
+]
+addopts = "-ra"
+pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["gpu_node_bootstrap"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["gpu_node_bootstrap"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+pretty = true

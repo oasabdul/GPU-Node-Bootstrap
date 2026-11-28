@@ -1,0 +1,25 @@
+Server Version: 27.5.1
+Storage Driver: overlay2
+Cgroup Driver: systemd
+Cgroup Version: 2
+Plugins:
+ Volume: local
+ Network: bridge host ipvlan macvlan null overlay
+ Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Runtimes: io.containerd.runc.v2 nvidia runc
+Default Runtime: runc
+Init Binary: docker-init
+containerd version: 1.7.24
+runc version: 1.2.3
+init version: de40ad0
+Security Options:
+ seccomp
+  Profile: builtin
+Kernel Version: 6.8.0-45-generic
+Operating System: Ubuntu 24.04.1 LTS
+OSType: linux
+Architecture: x86_64
+CPUs: 128
+Total Memory: 1TiB
+Name: gpu-01
+Docker Root Dir: /var/lib/docker

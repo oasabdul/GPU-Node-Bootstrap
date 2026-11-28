@@ -1,0 +1,6 @@
+nvidia
+nvidia_uvm
+nvidia_drm
+nvidia_modeset
+i2c_core
+ipmi_devintf

@@ -1,0 +1,10 @@
+apiVersion: pai/v1
+kind: GpuBootstrapConfig
+metadata:
+  name: interpolated
+spec:
+  node_id: ${TEST_NODE_ID}
+  thresholds:
+    min_free_disk_gb: ${TEST_DISK_GB:-75}
+  install:
+    log_file: ${TEST_LOG_FILE:-/tmp/gpu-bootstrap/install.log}

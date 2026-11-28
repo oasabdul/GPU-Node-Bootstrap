@@ -1,0 +1,12 @@
+{
+  "runtimes": {
+    "runc": {
+      "path": "runc"
+    },
+    "nvidia": {
+      "path": "nvidia-container-runtime",
+      "args": []
+    }
+  },
+  "log-driver": "json-file"
+}

@@ -1,0 +1,23 @@
+---
+# Example inventory. Replace hosts, users, and SSH settings for your environment.
+# The playbook requires a local wheel path via -e gpu_bootstrap_wheel=...
+all:
+  children:
+    gpu_nodes:
+      hosts:
+        gpu-01.example.internal:
+          ansible_host: 10.20.0.11
+        gpu-02.example.internal:
+          ansible_host: 10.20.0.12
+      vars:
+        ansible_user: automation
+        ansible_python_interpreter: /usr/bin/python3
+        ansible_ssh_common_args: "-o StrictHostKeyChecking=yes"
+        gpu_bootstrap_install_dir: /opt/gpu-bootstrap
+        gpu_bootstrap_venv: /opt/gpu-bootstrap/venv
+        gpu_bootstrap_cli: /opt/gpu-bootstrap/venv/bin/gpu-bootstrap
+        gpu_bootstrap_report_dir: /var/lib/gpu-bootstrap
+        gpu_bootstrap_config: /etc/gpu-bootstrap/config.yaml
+        gpu_bootstrap_apply: false
+        gpu_bootstrap_components: []
+        gpu_bootstrap_require_ready: false

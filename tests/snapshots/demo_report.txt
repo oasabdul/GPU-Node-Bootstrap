@@ -1,0 +1,90 @@
+GPU NODE READINESS REPORT
+=========================
+Host        : gpu-01
+Node ID     : gpu-01 (config)
+Generated   : 2026-11-28T00:00:00Z
+Mode        : demo
+Overall     : READY
+
+SYSTEM
+------
+  OS          : Ubuntu 24.04 (6.8.0-45-generic)
+  Architecture: x86_64
+  CPU         : Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz x128
+  Memory      : 1024.0 GiB total, 768.0 GiB available
+
+GPU INVENTORY
+-------------
+  GPU 0: NVIDIA H100 80GB HBM3
+         79.6 GiB | PCI 00000000:07:00.0 | UUID GPU-6f1c2a4e-2e84-4a18-9c1a-6a6f2f1a3d01 | Hopper (9.0) | driver 570.124.06
+         32C | 96W / 700W | util 3%
+  GPU 1: NVIDIA H100 80GB HBM3
+         79.6 GiB | PCI 00000000:47:00.0 | UUID GPU-7a2d3b5f-3f95-4b29-8d2b-7b7f3a2b4e02 | Hopper (9.0) | driver 570.124.06
+         33C | 98W / 700W | util 4%
+  GPU 2: NVIDIA H100 80GB HBM3
+         79.6 GiB | PCI 00000000:87:00.0 | UUID GPU-8b3e4c60-4a06-4c3a-9e3c-8c804b3c5f03 | Hopper (9.0) | driver 570.124.06
+         34C | 100W / 700W | util 5%
+  GPU 3: NVIDIA H100 80GB HBM3
+         79.6 GiB | PCI 00000000:C7:00.0 | UUID GPU-9c4f5d71-5b17-4d4b-8f4d-9d915c4d6a04 | Hopper (9.0) | driver 570.124.06
+         35C | 102W / 700W | util 6%
+
+SOFTWARE
+--------
+  Driver                 : 570.124.06
+  CUDA report            : 12.8
+  nvidia-smi             : 570.124.06
+  Container toolkit      : 1.17.8
+  Docker                 : 27.5.1
+  NVIDIA Docker runtime  : installed
+  DCGM                   : 4.1.1
+  DCGM exporter          : 4.1.1
+  Container GPU access   : installed
+
+  Filesystems:
+    /                    1200.0 GiB free of 1800.0 GiB
+    /var/lib/pai         5400.0 GiB free of 7000.0 GiB
+
+CHECKS
+------
+  [ok]      os.supported               Ubuntu 24.04 LTS is supported
+                                       [derived]
+  [ok]      os.architecture            architecture x86_64 is supported
+                                       [derived]
+  [ok]      os.kernel                  kernel 6.8.0-45-generic meets the 5.15 baseline (optional)
+  [ok]      gpu.nvidia_smi             nvidia-smi 570.124.06 is functional
+  [ok]      gpu.devices_present        4 NVIDIA GPU(s) detected: NVIDIA H100 80GB HBM3
+  [ok]      gpu.driver_loaded          NVIDIA driver 570.124.06 is loaded
+  [ok]      gpu.cuda_reported          nvidia-smi reports CUDA compatibility with CUDA 12.8
+  [ok]      gpu.memory                 GPU memory reported: 79.6 GiB, 79.6 GiB, 79.6 GiB, 79.6 GiB (optional)
+                                       [derived]
+  [ok]      gpu.thermal                GPU thermals normal (max 35C, limit 85C) (optional)
+  [ok]      gpu.architecture           GPU architecture Hopper (compute 9.0, 9.0, 9.0, 9.0) (optional)
+                                       [derived]
+  [ok]      gpu.pci_visibility         lspci sees 4 NVIDIA GPU controller(s), matching nvidia-smi (optional)
+  [ok]      gpu.topology               GPU topology detected with 12 NVLink connection(s) (optional)
+  [ok]      permissions.device_nodes   7 NVIDIA device node(s) present
+  [ok]      permissions.device_access  current user can read and write the NVIDIA device nodes (optional)
+  [ok]      driver.nouveau             nouveau is not loaded
+  [ok]      driver.multiple_packages   one NVIDIA driver branch installed: 570
+  [ok]      driver.dkms                1 NVIDIA DKMS entr(y/ies) found (optional)
+  [ok]      toolkit.installed          NVIDIA Container Toolkit 1.17.8 is installed
+  [ok]      toolkit.configured         NVIDIA Docker runtime is registered in the Docker
+                                       configuration
+  [ok]      toolkit.container_cli      nvidia-container-cli info succeeded (optional)
+  [ok]      docker.installed           Docker 27.5.1 is installed
+  [ok]      docker.daemon              Docker daemon is reachable
+  [ok]      docker.nvidia_runtime      Docker has the NVIDIA runtime registered
+  [ok]      dcgm.installed             DCGM 4.1.1 is installed (optional)
+  [ok]      dcgm.service               nvidia-dcgm service is active (optional)
+  [ok]      dcgm.exporter              DCGM Exporter 4.1.1 is running (optional)
+  [ok]      storage.disk_space         1200.0 GiB free on / (threshold 50.0 GiB)
+  [ok]      storage.memory             768.0 GiB host memory available (threshold 8.0 GiB) (optional)
+  [ok]      network.interfaces         2 non-loopback interface(s) up: bond0, eno1 (optional)
+  [ok]      container.gpu_access       container sees 4 NVIDIA GPU(s) via
+                                       nvidia/cuda:12.4.1-base-ubuntu22.04
+
+SUMMARY
+-------
+  30 checks: 30 ok, 0 warning, 0 error, 0 unknown
+  Required: 0 failed, 0 warning, 0 unverified
+  Basis: 26 measured, 4 derived, 0 estimated

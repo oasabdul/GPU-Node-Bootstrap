@@ -1,0 +1,9 @@
+apiVersion: pai/v1
+kind: GpuBootstrapConfig
+metadata:
+  name: broken
+spec:
+  node_id: gpu-01
+  unknown_key: rejected
+  thresholds:
+    min_free_disk_gb: 50

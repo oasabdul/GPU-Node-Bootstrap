@@ -1,0 +1,1 @@
+{"ServerVersion":"27.5.1","Runtimes":{"runc":{"path":"runc"},"nvidia":{"path":"nvidia-container-runtime"},"io.containerd.runc.v2":{"path":"containerd-shim-runc-v2"}},"DefaultRuntime":"runc","Driver":"overlay2","Name":"gpu-01","OperatingSystem":"Ubuntu 24.04.1 LTS","Architecture":"x86_64","NCPU":128,"MemTotal":1099511627776}

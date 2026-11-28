@@ -1,0 +1,12 @@
+Client: Docker Engine - Community
+ Version:           27.5.1
+ API version:       1.47
+Server: Docker Engine - Community
+ Engine:
+  Version:          27.5.1
+  API version:      1.47 (minimum version 1.24)
+  Go version:       go1.22.11
+  Git commit:       4c9b3b0
+  Built:            Wed Jan 22 13:41:41 2025
+  OS/Arch:          linux/amd64
+  Experimental:     false

@@ -1,0 +1,6 @@
+== /sys/devices/pci0000:00/0000:00:01.0/0000:07:00.0 ==
+modalias : pci:v000010DEd00002330sv000010DEsd000016C1bc03sc02i00
+vendor   : NVIDIA Corporation
+model    : GH100 [H100 SXM5 80GB]
+driver   : nvidia-driver-570 - third-party non-free
+driver   : nvidia-driver-570-server - third-party non-free recommended

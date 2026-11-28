@@ -1,0 +1,4 @@
+datacenter-gpu-manager-exporter:
+  Installed: (none)
+  Candidate: (none)
+  Version table:

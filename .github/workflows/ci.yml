@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint, type check, demo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --extra dev --locked
+      - name: Ruff
+        run: uv run ruff check .
+      - name: Mypy
+        run: uv run mypy src
+      - name: Configuration validation
+        run: |
+          uv run gpu-bootstrap --config examples/config/gpu-bootstrap.yaml config validate
+          uv run gpu-bootstrap config schema > /tmp/gpu-bootstrap-schema.json
+      - name: Deterministic demo
+        run: uv run gpu-bootstrap report --demo > /tmp/demo-report.txt
+      - name: Graceful CPU-only detection
+        run: |
+          uv run gpu-bootstrap detect --json > /tmp/detect.json
+          python3 -m json.tool /tmp/detect.json > /dev/null
+          uv run gpu-bootstrap validate --json > /tmp/validate.json || true
+          python3 -m json.tool /tmp/validate.json > /dev/null
+
+  test:
+    name: Test Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: uv sync --extra dev --locked
+      - name: Unit and CLI tests
+        run: uv run pytest -m "not integration and not gpu" -q
+
+  build:
+    name: Build package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Verify wheel metadata
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          wheel = glob.glob("dist/*.whl")[0]
+          with zipfile.ZipFile(wheel) as archive:
+              names = archive.namelist()
+          assert any(name.endswith("gpu_node_bootstrap/cli/main.py") for name in names)
+          assert any(name.endswith("gpu_node_bootstrap-0.1.0.dist-info/METADATA") for name in names)
+          print("wheel contents verified:", wheel)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpu-node-bootstrap-dist
+          path: dist/*
+          if-no-files-found: error

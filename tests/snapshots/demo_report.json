@@ -1,0 +1,748 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-28T00:00:00Z",
+  "host": "gpu-01",
+  "node_id": "gpu-01",
+  "node_id_source": "config",
+  "mode": "demo",
+  "system": {
+    "os": "linux",
+    "distro": "ubuntu",
+    "version": "24.04",
+    "codename": "noble",
+    "kernel": "6.8.0-45-generic",
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+    "cpu_count": 128,
+    "memory_bytes": 1099511627776,
+    "memory_available_bytes": 824633720832,
+    "disks": [
+      {
+        "filesystem": "/dev/nvme0n1p2",
+        "mount": "/",
+        "total_bytes": 1932735283200,
+        "used_bytes": 644245094400,
+        "available_bytes": 1288490188800,
+        "percent_used": 33.3
+      },
+      {
+        "filesystem": "/dev/nvme1n1",
+        "mount": "/var/lib/pai",
+        "total_bytes": 7516192768000,
+        "used_bytes": 1717986918400,
+        "available_bytes": 5798205849600,
+        "percent_used": 22.9
+      }
+    ],
+    "interfaces": [
+      {
+        "name": "bond0",
+        "state": "up",
+        "addresses": [
+          "10.20.0.11",
+          "2001:db8:20::11"
+        ],
+        "mac": "3c:fd:fe:aa:bb:01",
+        "mtu": 9000
+      },
+      {
+        "name": "eno1",
+        "state": "up",
+        "addresses": [
+          "192.168.20.11"
+        ],
+        "mac": "3c:fd:fe:aa:bb:02",
+        "mtu": 1500
+      }
+    ],
+    "supported_os": true
+  },
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA H100 80GB HBM3",
+      "uuid": "GPU-6f1c2a4e-2e84-4a18-9c1a-6a6f2f1a3d01",
+      "pci_bus_id": "00000000:07:00.0",
+      "memory_total_bytes": 85520809984,
+      "memory_used_bytes": 1342177280,
+      "utilization_percent": 3.0,
+      "temperature_c": 32.0,
+      "power_draw_w": 95.5,
+      "power_limit_w": 700.0,
+      "power_max_w": 700.0,
+      "driver_version": "570.124.06",
+      "compute_capability": "9.0",
+      "architecture": "Hopper",
+      "topology": {
+        "GPU0": "X",
+        "GPU1": "NV18",
+        "GPU2": "NV18",
+        "GPU3": "NV18"
+      },
+      "mig_devices": []
+    },
+    {
+      "index": 1,
+      "name": "NVIDIA H100 80GB HBM3",
+      "uuid": "GPU-7a2d3b5f-3f95-4b29-8d2b-7b7f3a2b4e02",
+      "pci_bus_id": "00000000:47:00.0",
+      "memory_total_bytes": 85520809984,
+      "memory_used_bytes": 1409286144,
+      "utilization_percent": 4.0,
+      "temperature_c": 33.0,
+      "power_draw_w": 97.5,
+      "power_limit_w": 700.0,
+      "power_max_w": 700.0,
+      "driver_version": "570.124.06",
+      "compute_capability": "9.0",
+      "architecture": "Hopper",
+      "topology": {
+        "GPU0": "NV18",
+        "GPU1": "X",
+        "GPU2": "NV18",
+        "GPU3": "NV18"
+      },
+      "mig_devices": []
+    },
+    {
+      "index": 2,
+      "name": "NVIDIA H100 80GB HBM3",
+      "uuid": "GPU-8b3e4c60-4a06-4c3a-9e3c-8c804b3c5f03",
+      "pci_bus_id": "00000000:87:00.0",
+      "memory_total_bytes": 85520809984,
+      "memory_used_bytes": 1476395008,
+      "utilization_percent": 5.0,
+      "temperature_c": 34.0,
+      "power_draw_w": 99.5,
+      "power_limit_w": 700.0,
+      "power_max_w": 700.0,
+      "driver_version": "570.124.06",
+      "compute_capability": "9.0",
+      "architecture": "Hopper",
+      "topology": {
+        "GPU0": "NV18",
+        "GPU1": "NV18",
+        "GPU2": "X",
+        "GPU3": "NV18"
+      },
+      "mig_devices": []
+    },
+    {
+      "index": 3,
+      "name": "NVIDIA H100 80GB HBM3",
+      "uuid": "GPU-9c4f5d71-5b17-4d4b-8f4d-9d915c4d6a04",
+      "pci_bus_id": "00000000:C7:00.0",
+      "memory_total_bytes": 85520809984,
+      "memory_used_bytes": 1543503872,
+      "utilization_percent": 6.0,
+      "temperature_c": 35.0,
+      "power_draw_w": 101.5,
+      "power_limit_w": 700.0,
+      "power_max_w": 700.0,
+      "driver_version": "570.124.06",
+      "compute_capability": "9.0",
+      "architecture": "Hopper",
+      "topology": {
+        "GPU0": "NV18",
+        "GPU1": "NV18",
+        "GPU2": "NV18",
+        "GPU3": "X"
+      },
+      "mig_devices": []
+    }
+  ],
+  "software": {
+    "driver": {
+      "name": "driver",
+      "installed": true,
+      "version": "570.124.06",
+      "path": "/proc/driver/nvidia/version",
+      "detail": "loaded NVIDIA kernel module reported by procfs; version confirmed by nvidia-smi",
+      "measured": true
+    },
+    "cuda": {
+      "name": "cuda",
+      "installed": true,
+      "version": "12.8",
+      "path": null,
+      "detail": "maximum CUDA version reported by nvidia-smi; not inferred from driver version",
+      "measured": true
+    },
+    "container_toolkit": {
+      "name": "container_toolkit",
+      "installed": true,
+      "version": "1.17.8",
+      "path": "/usr/bin/nvidia-ctk",
+      "detail": "nvidia-container-cli info succeeded",
+      "measured": true
+    },
+    "docker": {
+      "name": "docker",
+      "installed": true,
+      "version": "27.5.1",
+      "path": "/usr/bin/docker",
+      "detail": "daemon reachable; runtimes: io.containerd.runc.v2, nvidia, runc",
+      "measured": true
+    },
+    "docker_gpu_runtime": {
+      "name": "docker_gpu_runtime",
+      "installed": true,
+      "version": null,
+      "path": "/etc/docker/daemon.json",
+      "detail": "nvidia runtime registered; default runtime: runc",
+      "measured": true
+    },
+    "nvidia_smi": {
+      "name": "nvidia_smi",
+      "installed": true,
+      "version": "570.124.06",
+      "path": "/usr/bin/nvidia-smi",
+      "detail": null,
+      "measured": true
+    },
+    "dcgm": {
+      "name": "dcgm",
+      "installed": true,
+      "version": "4.1.1",
+      "path": "/usr/bin/dcgmi",
+      "detail": "4 GPU(s) discovered by DCGM; nvidia-dcgm service active",
+      "measured": true
+    },
+    "dcgm_exporter": {
+      "name": "dcgm_exporter",
+      "installed": true,
+      "version": "4.1.1",
+      "path": "/usr/bin/dcgm-exporter",
+      "detail": "dcgm-exporter process running; listening on :9400",
+      "measured": true
+    },
+    "container_gpu_access": {
+      "name": "container_gpu_access",
+      "installed": true,
+      "version": null,
+      "path": null,
+      "detail": "4 GPU(s) visible inside nvidia/cuda:12.4.1-base-ubuntu22.04",
+      "measured": true
+    }
+  },
+  "overall_status": "ready",
+  "checks": [
+    {
+      "id": "os.supported",
+      "category": "os",
+      "status": "ok",
+      "message": "Ubuntu 24.04 LTS is supported",
+      "remediation": null,
+      "evidence": {
+        "os": "linux",
+        "distro": "ubuntu",
+        "version": "24.04",
+        "supported": true
+      },
+      "measured": false,
+      "basis": "derived",
+      "required": true
+    },
+    {
+      "id": "os.architecture",
+      "category": "os",
+      "status": "ok",
+      "message": "architecture x86_64 is supported",
+      "remediation": null,
+      "evidence": {
+        "architecture": "x86_64",
+        "supported": [
+          "x86_64",
+          "aarch64"
+        ]
+      },
+      "measured": false,
+      "basis": "derived",
+      "required": true
+    },
+    {
+      "id": "os.kernel",
+      "category": "os",
+      "status": "ok",
+      "message": "kernel 6.8.0-45-generic meets the 5.15 baseline",
+      "remediation": null,
+      "evidence": {
+        "kernel": "6.8.0-45-generic",
+        "minimum": "5.15"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "gpu.nvidia_smi",
+      "category": "gpu",
+      "status": "ok",
+      "message": "nvidia-smi 570.124.06 is functional",
+      "remediation": null,
+      "evidence": {
+        "path": "/usr/bin/nvidia-smi",
+        "version": "570.124.06",
+        "probe": "ok"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "gpu.devices_present",
+      "category": "gpu",
+      "status": "ok",
+      "message": "4 NVIDIA GPU(s) detected: NVIDIA H100 80GB HBM3",
+      "remediation": null,
+      "evidence": {
+        "count": 4,
+        "names": [
+          "NVIDIA H100 80GB HBM3"
+        ]
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "gpu.driver_loaded",
+      "category": "driver",
+      "status": "ok",
+      "message": "NVIDIA driver 570.124.06 is loaded",
+      "remediation": null,
+      "evidence": {
+        "version": "570.124.06",
+        "source": "/proc/driver/nvidia/version",
+        "nvidia_smi_functional": true
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "gpu.cuda_reported",
+      "category": "cuda",
+      "status": "ok",
+      "message": "nvidia-smi reports CUDA compatibility with CUDA 12.8",
+      "remediation": null,
+      "evidence": {
+        "cuda_version": "12.8",
+        "source": "nvidia-smi header",
+        "inferred_from_driver_version": false
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "gpu.memory",
+      "category": "gpu",
+      "status": "ok",
+      "message": "GPU memory reported: 79.6 GiB, 79.6 GiB, 79.6 GiB, 79.6 GiB",
+      "remediation": null,
+      "evidence": {
+        "total_gib": [
+          "79.6 GiB",
+          "79.6 GiB",
+          "79.6 GiB",
+          "79.6 GiB"
+        ]
+      },
+      "measured": false,
+      "basis": "derived",
+      "required": false
+    },
+    {
+      "id": "gpu.thermal",
+      "category": "gpu",
+      "status": "ok",
+      "message": "GPU thermals normal (max 35C, limit 85C)",
+      "remediation": null,
+      "evidence": {
+        "temperatures_c": [
+          32.0,
+          33.0,
+          34.0,
+          35.0
+        ],
+        "limit_c": 85.0
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "gpu.architecture",
+      "category": "gpu",
+      "status": "ok",
+      "message": "GPU architecture Hopper (compute 9.0, 9.0, 9.0, 9.0)",
+      "remediation": null,
+      "evidence": {
+        "compute_capabilities": [
+          "9.0",
+          "9.0",
+          "9.0",
+          "9.0"
+        ],
+        "architectures": [
+          "Hopper"
+        ]
+      },
+      "measured": false,
+      "basis": "derived",
+      "required": false
+    },
+    {
+      "id": "gpu.pci_visibility",
+      "category": "gpu",
+      "status": "ok",
+      "message": "lspci sees 4 NVIDIA GPU controller(s), matching nvidia-smi",
+      "remediation": null,
+      "evidence": {
+        "pci_gpus": 4,
+        "nvidia_smi_gpus": 4
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "gpu.topology",
+      "category": "gpu",
+      "status": "ok",
+      "message": "GPU topology detected with 12 NVLink connection(s)",
+      "remediation": null,
+      "evidence": {
+        "gpus": 4,
+        "nvlink_connections": 12,
+        "matrix": {
+          "0": {
+            "GPU0": "X",
+            "GPU1": "NV18",
+            "GPU2": "NV18",
+            "GPU3": "NV18"
+          },
+          "1": {
+            "GPU0": "NV18",
+            "GPU1": "X",
+            "GPU2": "NV18",
+            "GPU3": "NV18"
+          },
+          "2": {
+            "GPU0": "NV18",
+            "GPU1": "NV18",
+            "GPU2": "X",
+            "GPU3": "NV18"
+          },
+          "3": {
+            "GPU0": "NV18",
+            "GPU1": "NV18",
+            "GPU2": "NV18",
+            "GPU3": "X"
+          }
+        }
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "permissions.device_nodes",
+      "category": "permissions",
+      "status": "ok",
+      "message": "7 NVIDIA device node(s) present",
+      "remediation": null,
+      "evidence": {
+        "nodes": [
+          "/dev/nvidia0",
+          "/dev/nvidia1",
+          "/dev/nvidia2",
+          "/dev/nvidia3",
+          "/dev/nvidiactl",
+          "/dev/nvidia-uvm",
+          "/dev/nvidia-uvm-tools"
+        ]
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "permissions.device_access",
+      "category": "permissions",
+      "status": "ok",
+      "message": "current user can read and write the NVIDIA device nodes",
+      "remediation": null,
+      "evidence": {
+        "nodes": [
+          "/dev/nvidia0",
+          "/dev/nvidia1",
+          "/dev/nvidia2",
+          "/dev/nvidia3",
+          "/dev/nvidiactl",
+          "/dev/nvidia-uvm",
+          "/dev/nvidia-uvm-tools"
+        ]
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "driver.nouveau",
+      "category": "driver",
+      "status": "ok",
+      "message": "nouveau is not loaded",
+      "remediation": null,
+      "evidence": {
+        "nouveau_loaded": false
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "driver.multiple_packages",
+      "category": "driver",
+      "status": "ok",
+      "message": "one NVIDIA driver branch installed: 570",
+      "remediation": null,
+      "evidence": {
+        "branches": [
+          "570"
+        ],
+        "packages": [
+          "nvidia-driver-570"
+        ]
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "driver.dkms",
+      "category": "driver",
+      "status": "ok",
+      "message": "1 NVIDIA DKMS entr(y/ies) found",
+      "remediation": null,
+      "evidence": {
+        "entries": [
+          {
+            "module": "nvidia",
+            "kernel": "6.8.0-45-generic",
+            "state": "installed"
+          }
+        ]
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "toolkit.installed",
+      "category": "toolkit",
+      "status": "ok",
+      "message": "NVIDIA Container Toolkit 1.17.8 is installed",
+      "remediation": null,
+      "evidence": {
+        "path": "/usr/bin/nvidia-ctk",
+        "version": "1.17.8"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "toolkit.configured",
+      "category": "toolkit",
+      "status": "ok",
+      "message": "NVIDIA Docker runtime is registered in the Docker configuration",
+      "remediation": null,
+      "evidence": {
+        "runtime": true,
+        "docker_config": "/etc/docker/daemon.json"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "toolkit.container_cli",
+      "category": "toolkit",
+      "status": "ok",
+      "message": "nvidia-container-cli info succeeded",
+      "remediation": null,
+      "evidence": {
+        "probe": "exit 0"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "docker.installed",
+      "category": "docker",
+      "status": "ok",
+      "message": "Docker 27.5.1 is installed",
+      "remediation": null,
+      "evidence": {
+        "path": "/usr/bin/docker",
+        "version": "27.5.1"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "docker.daemon",
+      "category": "docker",
+      "status": "ok",
+      "message": "Docker daemon is reachable",
+      "remediation": null,
+      "evidence": {
+        "probe": "docker.info.json",
+        "detail": "daemon reachable; runtimes: io.containerd.runc.v2, nvidia, runc"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "docker.nvidia_runtime",
+      "category": "docker",
+      "status": "ok",
+      "message": "Docker has the NVIDIA runtime registered",
+      "remediation": null,
+      "evidence": {
+        "config": "/etc/docker/daemon.json",
+        "detail": "nvidia runtime registered; default runtime: runc"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "dcgm.installed",
+      "category": "dcgm",
+      "status": "ok",
+      "message": "DCGM 4.1.1 is installed",
+      "remediation": null,
+      "evidence": {
+        "path": "/usr/bin/dcgmi",
+        "version": "4.1.1"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "dcgm.service",
+      "category": "dcgm",
+      "status": "ok",
+      "message": "nvidia-dcgm service is active",
+      "remediation": null,
+      "evidence": {
+        "state": "active"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "dcgm.exporter",
+      "category": "dcgm",
+      "status": "ok",
+      "message": "DCGM Exporter 4.1.1 is running",
+      "remediation": null,
+      "evidence": {
+        "process": true,
+        "port_9400": true,
+        "version": "4.1.1"
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "storage.disk_space",
+      "category": "storage",
+      "status": "ok",
+      "message": "1200.0 GiB free on / (threshold 50.0 GiB)",
+      "remediation": null,
+      "evidence": {
+        "mount": "/",
+        "available_bytes": 1288490188800,
+        "threshold_bytes": 53687091200
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    },
+    {
+      "id": "storage.memory",
+      "category": "storage",
+      "status": "ok",
+      "message": "768.0 GiB host memory available (threshold 8.0 GiB)",
+      "remediation": null,
+      "evidence": {
+        "available_bytes": 824633720832,
+        "threshold_bytes": 8589934592
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "network.interfaces",
+      "category": "network",
+      "status": "ok",
+      "message": "2 non-loopback interface(s) up: bond0, eno1",
+      "remediation": null,
+      "evidence": {
+        "interfaces": [
+          {
+            "name": "bond0",
+            "state": "up"
+          },
+          {
+            "name": "eno1",
+            "state": "up"
+          }
+        ]
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": false
+    },
+    {
+      "id": "container.gpu_access",
+      "category": "container",
+      "status": "ok",
+      "message": "container sees 4 NVIDIA GPU(s) via nvidia/cuda:12.4.1-base-ubuntu22.04",
+      "remediation": null,
+      "evidence": {
+        "image": "nvidia/cuda:12.4.1-base-ubuntu22.04",
+        "gpu_count": 4
+      },
+      "measured": true,
+      "basis": "measured",
+      "required": true
+    }
+  ],
+  "summary": {
+    "total": 30,
+    "ok": 30,
+    "warning": 0,
+    "error": 0,
+    "unknown": 0,
+    "required_failures": 0,
+    "required_warnings": 0,
+    "required_unverified": 0,
+    "basis": {
+      "measured": 26,
+      "derived": 4,
+      "estimated": 0
+    }
+  }
+}

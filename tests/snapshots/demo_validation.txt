@@ -1,0 +1,52 @@
+GPU NODE VALIDATION
+===================
+Host        : gpu-01
+Node ID     : gpu-01
+Overall     : READY
+Strict mode : no
+
+CHECKS
+------
+  [PASS]       os.supported               Ubuntu 24.04 LTS is supported
+                                          [derived]
+  [PASS]       os.architecture            architecture x86_64 is supported
+                                          [derived]
+  [PASS]       os.kernel                  kernel 6.8.0-45-generic meets the 5.15 baseline (optional)
+  [PASS]       gpu.nvidia_smi             nvidia-smi 570.124.06 is functional
+  [PASS]       gpu.devices_present        4 NVIDIA GPU(s) detected: NVIDIA H100 80GB HBM3
+  [PASS]       gpu.driver_loaded          NVIDIA driver 570.124.06 is loaded
+  [PASS]       gpu.cuda_reported          nvidia-smi reports CUDA compatibility with CUDA 12.8
+  [PASS]       gpu.memory                 GPU memory reported: 79.6 GiB, 79.6 GiB, 79.6 GiB, 79.6 (optional)
+                                          GiB
+                                          [derived]
+  [PASS]       gpu.thermal                GPU thermals normal (max 35C, limit 85C) (optional)
+  [PASS]       gpu.architecture           GPU architecture Hopper (compute 9.0, 9.0, 9.0, 9.0) (optional)
+                                          [derived]
+  [PASS]       gpu.pci_visibility         lspci sees 4 NVIDIA GPU controller(s), matching nvidia-smi (optional)
+  [PASS]       gpu.topology               GPU topology detected with 12 NVLink connection(s) (optional)
+  [PASS]       permissions.device_nodes   7 NVIDIA device node(s) present
+  [PASS]       permissions.device_access  current user can read and write the NVIDIA device nodes (optional)
+  [PASS]       driver.nouveau             nouveau is not loaded
+  [PASS]       driver.multiple_packages   one NVIDIA driver branch installed: 570
+  [PASS]       driver.dkms                1 NVIDIA DKMS entr(y/ies) found (optional)
+  [PASS]       toolkit.installed          NVIDIA Container Toolkit 1.17.8 is installed
+  [PASS]       toolkit.configured         NVIDIA Docker runtime is registered in the Docker
+                                          configuration
+  [PASS]       toolkit.container_cli      nvidia-container-cli info succeeded (optional)
+  [PASS]       docker.installed           Docker 27.5.1 is installed
+  [PASS]       docker.daemon              Docker daemon is reachable
+  [PASS]       docker.nvidia_runtime      Docker has the NVIDIA runtime registered
+  [PASS]       dcgm.installed             DCGM 4.1.1 is installed (optional)
+  [PASS]       dcgm.service               nvidia-dcgm service is active (optional)
+  [PASS]       dcgm.exporter              DCGM Exporter 4.1.1 is running (optional)
+  [PASS]       storage.disk_space         1200.0 GiB free on / (threshold 50.0 GiB)
+  [PASS]       storage.memory             768.0 GiB host memory available (threshold 8.0 GiB) (optional)
+  [PASS]       network.interfaces         2 non-loopback interface(s) up: bond0, eno1 (optional)
+  [PASS]       container.gpu_access       container sees 4 NVIDIA GPU(s) via
+                                          nvidia/cuda:12.4.1-base-ubuntu22.04
+
+SUMMARY
+-------
+  30 checks: 30 ok, 0 warning, 0 error, 0 unknown
+  Required: 0 failed, 0 warning, 0 unverified
+  Basis: 26 measured, 4 derived, 0 estimated

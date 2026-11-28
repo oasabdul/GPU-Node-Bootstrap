@@ -1,0 +1,202 @@
+---
+# Read-only GPU node readiness with optional, explicitly confirmed component install.
+#
+# Usage:
+#   ansible-playbook -i inventory.example.yml playbook.yml \
+#     -e gpu_bootstrap_wheel=/path/gpu_node_bootstrap-0.1.0-py3-none-any.whl
+#
+# Apply is disabled by default. Set gpu_bootstrap_apply=true and choose components
+# only during a maintenance window after reviewing a dry-run plan.
+- name: Bootstrap NVIDIA GPU node readiness
+  hosts: gpu_nodes
+  become: true
+  vars:
+    gpu_bootstrap_wheel: ""
+    gpu_bootstrap_install_dir: /opt/gpu-bootstrap
+    gpu_bootstrap_venv: /opt/gpu-bootstrap/venv
+    gpu_bootstrap_cli: /opt/gpu-bootstrap/venv/bin/gpu-bootstrap
+    gpu_bootstrap_report_dir: /var/lib/gpu-bootstrap
+    gpu_bootstrap_config: /etc/gpu-bootstrap/config.yaml
+    gpu_bootstrap_apply: false
+    # At least one component is required when apply is true. `driver` is never
+    # selected by default and should be chosen deliberately.
+    gpu_bootstrap_components: []
+    gpu_bootstrap_require_ready: false
+  tasks:
+    - name: Require a local wheel artifact
+      ansible.builtin.assert:
+        that:
+          - gpu_bootstrap_wheel | length > 0
+        fail_msg: >-
+          Set -e gpu_bootstrap_wheel=/absolute/path/to/gpu_node_bootstrap-0.1.0-py3-none-any.whl
+        quiet: true
+
+    - name: Confirm Ubuntu LTS target
+      ansible.builtin.command:
+        argv: [cat, /etc/os-release]
+      register: gpu_bootstrap_os_release
+      changed_when: false
+      failed_when: >-
+        ('ID=ubuntu' not in gpu_bootstrap_os_release.stdout) or
+        (('VERSION_ID="22.04"' not in gpu_bootstrap_os_release.stdout) and
+         ('VERSION_ID="24.04"' not in gpu_bootstrap_os_release.stdout))
+
+    - name: Read NVIDIA PCI devices (read-only)
+      ansible.builtin.command:
+        argv: [lspci, -D]
+      register: gpu_bootstrap_lspci
+      changed_when: false
+      failed_when: false
+
+    - name: Create installation directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ gpu_bootstrap_install_dir }}"
+        - "{{ gpu_bootstrap_report_dir }}"
+        - /etc/gpu-bootstrap
+
+    - name: Create gpu-bootstrap virtual environment
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -m
+          - venv
+          - "{{ gpu_bootstrap_venv }}"
+        creates: "{{ gpu_bootstrap_venv }}/bin/python"
+
+    - name: Install gpu-bootstrap wheel
+      ansible.builtin.pip:
+        name: "{{ gpu_bootstrap_wheel }}"
+        virtualenv: "{{ gpu_bootstrap_venv }}"
+        state: present
+
+    - name: Run read-only discovery
+      ansible.builtin.command:
+        argv:
+          - "{{ gpu_bootstrap_cli }}"
+          - --config
+          - "{{ gpu_bootstrap_config }}"
+          - detect
+          - --json
+          - --output
+          - "{{ gpu_bootstrap_report_dir }}/detect.json"
+      register: gpu_bootstrap_detect
+      changed_when: false
+      failed_when: gpu_bootstrap_detect.rc != 0
+
+    - name: Run readiness validation
+      ansible.builtin.command:
+        argv:
+          - "{{ gpu_bootstrap_cli }}"
+          - --config
+          - "{{ gpu_bootstrap_config }}"
+          - validate
+          - --json
+          - --strict
+      register: gpu_bootstrap_validate
+      changed_when: false
+      failed_when: false
+
+    - name: Save readiness JSON
+      ansible.builtin.copy:
+        content: "{{ gpu_bootstrap_validate.stdout }}\n"
+        dest: "{{ gpu_bootstrap_report_dir }}/readiness.json"
+        mode: "0644"
+
+    - name: Fail when readiness is required and the node is not ready
+      ansible.builtin.assert:
+        that:
+          - gpu_bootstrap_validate.rc == 0
+        fail_msg: >-
+          gpu-bootstrap --strict returned {{ gpu_bootstrap_validate.rc }}.
+          Review {{ gpu_bootstrap_report_dir }}/readiness.json.
+        quiet: true
+      when: gpu_bootstrap_require_ready | bool
+
+    - name: Show validation output without failing the play
+      ansible.builtin.debug:
+        var: gpu_bootstrap_validate.stdout_lines
+      when: gpu_bootstrap_validate.rc != 0
+
+    - name: Require explicit component selection before apply
+      ansible.builtin.assert:
+        that:
+          - gpu_bootstrap_components | length > 0
+        fail_msg: >-
+          Set gpu_bootstrap_components to a non-empty list (for example
+          ["toolkit", "docker"]) before gpu_bootstrap_apply=true.
+        quiet: true
+      when: gpu_bootstrap_apply | bool
+
+    - name: Preview selected component installation
+      ansible.builtin.command:
+        argv:
+          - "{{ gpu_bootstrap_cli }}"
+          - --config
+          - "{{ gpu_bootstrap_config }}"
+          - install
+          - --dry-run
+      register: gpu_bootstrap_install_preview
+      changed_when: false
+      when:
+        - gpu_bootstrap_apply | bool
+        - gpu_bootstrap_components | length > 0
+
+    - name: Show installation preview
+      ansible.builtin.debug:
+        var: gpu_bootstrap_install_preview.stdout_lines
+      when:
+        - gpu_bootstrap_apply | bool
+        - gpu_bootstrap_components | length > 0
+
+    - name: Apply selected components
+      ansible.builtin.command:
+        argv:
+          - "{{ gpu_bootstrap_cli }}"
+          - --config
+          - "{{ gpu_bootstrap_config }}"
+          - install
+          - --component
+          - "{{ item }}"
+          - --yes
+          - --log-file
+          - /var/log/gpu-bootstrap/install.log
+      loop: "{{ gpu_bootstrap_components }}"
+      register: gpu_bootstrap_apply_result
+      changed_when: true
+      when:
+        - gpu_bootstrap_apply | bool
+        - gpu_bootstrap_components | length > 0
+
+    - name: Re-validate after apply
+      ansible.builtin.command:
+        argv:
+          - "{{ gpu_bootstrap_cli }}"
+          - validate
+          - --json
+          - --strict
+      register: gpu_bootstrap_post_validate
+      changed_when: false
+      failed_when: false
+      when:
+        - gpu_bootstrap_apply | bool
+        - gpu_bootstrap_components | length > 0
+
+    - name: Save post-apply readiness
+      ansible.builtin.copy:
+        content: "{{ gpu_bootstrap_post_validate.stdout }}\n"
+        dest: "{{ gpu_bootstrap_report_dir }}/readiness-after-apply.json"
+        mode: "0644"
+      when:
+        - gpu_bootstrap_apply | bool
+        - gpu_bootstrap_components | length > 0
+
+    - name: Show apply result status
+      ansible.builtin.debug:
+        msg: "Post-apply strict validation exit={{ gpu_bootstrap_post_validate.rc }}"
+      when:
+        - gpu_bootstrap_apply | bool
+        - gpu_bootstrap_components | length > 0

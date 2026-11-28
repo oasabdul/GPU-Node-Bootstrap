@@ -1,0 +1,4 @@
+Filesystem       1B-blocks        Used   Available Use% Mounted on
+/dev/nvme0n1p2 1932735283200 644245094400 1288490188800  34% /
+/dev/nvme1n1   7516192768000 1717986918400 5798205850000  23% /var/lib/pai
+tmpfs            68719476736           0    68719476736   0% /dev/shm

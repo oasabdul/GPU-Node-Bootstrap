@@ -1,0 +1,7 @@
+Model:           NVIDIA H100 80GB HBM3
+IRQ:             194
+GPU UUID:        GPU-6f1c2a4e-2e84-4a18-9c1a-6a6f2f1a3d01
+Video BIOS:      96.00.89.00.01
+Bus Type:        PCIe
+DMA Size:        47 bits
+Bus Location:    00000000:07:00.0

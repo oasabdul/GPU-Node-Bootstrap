@@ -1,0 +1,7 @@
+datacenter-gpu-manager-4-cuda12:
+  Installed: (none)
+  Candidate: 1:4.1.1-1
+  Version table:
+     1:4.1.1-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  Packages
+        100 /var/lib/dpkg/status

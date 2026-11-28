@@ -1,0 +1,8 @@
+{
+  "runtimes": {
+    "runc": {
+      "path": "runc"
+    }
+  },
+  "log-driver": "json-file",
+  "unterminated": [

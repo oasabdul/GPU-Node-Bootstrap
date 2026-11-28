@@ -1,0 +1,2 @@
+nvidia/570.124.06, 6.8.0-45-generic, x86_64: installed
+nvidia/570.124.06, 6.8.0-44-generic, x86_64: installed

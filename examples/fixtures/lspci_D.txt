@@ -1,0 +1,6 @@
+00000000:07:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+00000000:47:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+00000000:87:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+00000000:C7:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+00000000:AF:00.0 Bridge: NVIDIA Corporation NVSwitch (rev a1)
+00000000:00:1f.3 Audio device: Intel Corporation Raptor Lake High Definition Audio Controller (rev 01)

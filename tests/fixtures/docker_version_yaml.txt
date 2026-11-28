@@ -1,0 +1,7 @@
+Server:
+ Engine:
+  Version:          27.5.1
+  API version:      1.47 (minimum version 1.24)
+Client:
+ Version:           27.5.1
+ API version:       1.47

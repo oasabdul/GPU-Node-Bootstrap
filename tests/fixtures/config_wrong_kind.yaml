@@ -1,0 +1,5 @@
+apiVersion: pai/v1
+kind: WrongKind
+metadata:
+  name: wrong
+spec: {}

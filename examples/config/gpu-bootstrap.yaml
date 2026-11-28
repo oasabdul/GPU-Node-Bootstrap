@@ -1,0 +1,20 @@
+apiVersion: pai/v1
+kind: GpuBootstrapConfig
+metadata:
+  name: gpu-01
+spec:
+  node_id: gpu-01
+  thresholds:
+    min_free_disk_gb: 50
+    min_free_memory_gb: 8
+    max_gpu_temperature_c: 85
+    max_gpu_memory_used_percent: 95
+    disk_mount: /
+  install:
+    log_file: /var/log/gpu-bootstrap/install.log
+    docker_config_file: /etc/docker/daemon.json
+    restart_docker: true
+  discovery:
+    command_timeout_seconds: 10
+    container_timeout_seconds: 90
+    container_image: nvidia/cuda:12.4.1-base-ubuntu22.04

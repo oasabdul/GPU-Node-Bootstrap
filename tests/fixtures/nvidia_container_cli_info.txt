@@ -1,0 +1,13 @@
+NVIDIA Container CLI version 1.17.8
+WARNING: The NVIDIA Container CLI is deprecated. Please use nvidia-ctk.
+
+INFO:
+NVIDIA Container Runtime version: 1.17.8
+NVIDIA Container Runtime Hook version: 1.17.8
+NVIDIA Container Toolkit version: 1.17.8
+CUDA version: 12.8
+CUDA driver version: 570.124.06
+Driver version: 570.124.06
+Devices: 4
+  GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-6f1c2a4e-2e84-4a18-9c1a-6a6f2f1a3d01)
+  GPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-7a2d3b5f-3f95-4b29-8d2b-7b7f3a2b4e02)
