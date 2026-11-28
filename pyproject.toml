@@ -44,8 +44,8 @@ dev = [
 gpu-bootstrap = "gpu_node_bootstrap.cli.main:main"
 
 [project.urls]
-Documentation = "https://github.com/oasabdul/gpu-node-bootstrap#readme"
-Repository = "https://github.com/oasabdul/gpu-node-bootstrap"
+Documentation = "https://github.com/oasabdul/GPU-Node-Bootstrap#readme"
+Repository = "https://github.com/oasabdul/GPU-Node-Bootstrap"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gpu_node_bootstrap"]

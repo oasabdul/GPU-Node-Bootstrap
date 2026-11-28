@@ -9,6 +9,7 @@ from gpu_node_bootstrap.domain.readiness import (
     exit_code_for_status,
     strict_failure_count,
 )
+from gpu_node_bootstrap.validation.checks import CHECKS, check_catalogue, check_categories
 from gpu_node_bootstrap.validation.engine import build_readiness_report
 from tests.support import FIXED_NOW, build_full_host, build_no_gpu_host, command, fixture
 
@@ -30,6 +31,22 @@ def _full_report(config: GpuBootstrapConfig | None = None, **discover_kwargs):
         node_id_source="config",
     )
     return data, report, runner, fs
+
+
+def test_check_catalogue_metadata_is_complete_and_stable():
+    entries = check_catalogue()
+    assert len(entries) == len(CHECKS) == 30
+    assert len({entry.id for entry in entries}) == len(entries)
+    assert [entry.category for entry in entries] == sorted(entry.category for entry in entries)
+    assert {entry.category for entry in entries} == set(check_categories())
+    assert all(entry.description for entry in entries)
+    assert all(entry.remediation for entry in entries)
+    assert all(entry.severity == ("required" if entry.required else "optional") for entry in entries)
+    by_id = {entry.id: entry for entry in entries}
+    assert by_id["permissions.device_nodes"].condition == "Linux with visible GPUs"
+    assert by_id["container.gpu_access"].condition == "--container requested"
+    assert by_id["docker.installed"].required is True
+    assert by_id["gpu.memory"].required is False
 
 
 def test_healthy_host_is_ready():

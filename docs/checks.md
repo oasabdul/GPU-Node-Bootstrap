@@ -6,6 +6,11 @@ human validation renderer maps these to `PASS`, `WARN`, `FAIL`, and
 optional checks can degrade but not block a ready verdict unless they become
 required by context.
 
+Use `gpu-bootstrap checks [--json] [--category CATEGORY]` to list the registry
+without probing the host. Each entry carries a stable ID, category,
+required/optional severity, short description, remediation guidance, and an
+optional condition describing checks that become required only in context.
+
 ## Readiness
 
 | Condition | Overall | Exit (normal) | Exit (`--strict`) |
@@ -87,7 +92,8 @@ may contain sensitive paths unless you intend to share that report.
 
 ## Adding a check
 
-Add it to `CHECKS`, document the ID and required/basis choice in this table,
-update the demo fixture if appropriate, and add tests across `ok`,
+Add it to `CHECKS` with its `description`, `remediation`, `required`, and
+optional `condition` metadata, document the ID and required/basis choice in this
+table, update the demo fixture if appropriate, and add tests across `ok`,
 warning/error, and unavailable-evidence paths. Never claim `ok` without
 evidence.

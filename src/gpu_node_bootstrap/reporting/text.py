@@ -5,6 +5,7 @@ from __future__ import annotations
 import textwrap
 
 from gpu_node_bootstrap.domain.models import (
+    CheckCatalogueEntry,
     CheckResult,
     DiscoveryResult,
     DoctorReport,
@@ -235,6 +236,53 @@ def render_validation_text(
             1 for check in report.checks if check.status == "warning" or (check.required and check.status == "unknown")
         )
         lines.append(f"  Strict: {warning_or_unverified} warning/unverified check(s) treated as failure")
+    return "\n".join(lines) + "\n"
+
+
+def render_check_catalogue_text(
+    specs: list[CheckCatalogueEntry],
+    *,
+    category: str | None = None,
+    width: int = 100,
+) -> str:
+    title = "GPU BOOTSTRAP CHECK CATALOGUE"
+    lines = [title, "=" * len(title), ""]
+    scope = f"category {category}" if category else "all categories"
+    lines.append(f"{len(specs)} check(s), {scope}. Static registry only; the host was not probed.")
+    lines.append("")
+    id_width = max((len(spec.id) for spec in specs), default=10)
+    severity_width = len("required")
+    detail_indent = " " * (id_width + severity_width + 6)
+    description_width = max(30, width - len(detail_indent))
+    current_category: str | None = None
+    for spec in specs:
+        if spec.category != current_category:
+            if current_category is not None:
+                lines.append("")
+            current_category = spec.category
+            header = spec.category.upper()
+            lines.extend([header, "-" * len(header)])
+        prefix = f"  {spec.id:<{id_width}}  {spec.severity:<{severity_width}}  "
+        description_lines = _wrap(spec.description, description_width)
+        lines.append(prefix + description_lines[0])
+        lines.extend(detail_indent + line for line in description_lines[1:])
+        if spec.condition:
+            condition_prefix = "condition: "
+            condition_lines = _wrap(
+                spec.condition,
+                max(30, width - len(detail_indent) - len(condition_prefix)),
+            )
+            lines.append(detail_indent + condition_prefix + condition_lines[0])
+            lines.extend(
+                detail_indent + " " * len(condition_prefix) + line for line in condition_lines[1:]
+            )
+        fix_prefix = "fix: "
+        fix_lines = _wrap(
+            spec.remediation,
+            max(30, width - len(detail_indent) - len(fix_prefix)),
+        )
+        lines.append(detail_indent + fix_prefix + fix_lines[0])
+        lines.extend(detail_indent + " " * len(fix_prefix) + line for line in fix_lines[1:])
     return "\n".join(lines) + "\n"
 
 

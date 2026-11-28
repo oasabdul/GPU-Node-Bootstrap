@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from gpu_node_bootstrap.config import GpuBootstrapConfig
 from gpu_node_bootstrap.discovery.parsing import driver_branches
 from gpu_node_bootstrap.domain.models import (
+    CheckCatalogueEntry,
     CheckResult,
     CheckStatus,
     DiscoveryData,
@@ -36,9 +37,31 @@ class CheckContext:
 
 @dataclass(frozen=True)
 class CheckSpec:
+    """Static check metadata plus the callable that evaluates it.
+
+    The metadata lives here so ``gpu-bootstrap checks`` can describe the
+    catalogue without constructing a discovery context or probing the host.
+    Runtime results keep their situation-specific remediation.
+    """
+
     id: str
     category: str
     function: Callable[[CheckContext], CheckResult]
+    description: str
+    remediation: str
+    required: bool = True
+    condition: str | None = None
+
+    def catalogue_entry(self) -> CheckCatalogueEntry:
+        return CheckCatalogueEntry(
+            id=self.id,
+            category=self.category,
+            required=self.required,
+            severity="required" if self.required else "optional",
+            condition=self.condition,
+            description=self.description,
+            remediation=self.remediation,
+        )
 
 
 def build_context(
@@ -1280,37 +1303,298 @@ def check_container_gpu_access(ctx: CheckContext) -> CheckResult:
 
 
 CHECKS: tuple[CheckSpec, ...] = (
-    CheckSpec("os.supported", "os", check_os_supported),
-    CheckSpec("os.architecture", "os", check_architecture),
-    CheckSpec("os.kernel", "os", check_kernel),
-    CheckSpec("gpu.nvidia_smi", "gpu", check_nvidia_smi),
-    CheckSpec("gpu.devices_present", "gpu", check_gpus_present),
-    CheckSpec("gpu.driver_loaded", "driver", check_driver_loaded),
-    CheckSpec("gpu.cuda_reported", "cuda", check_cuda_reported),
-    CheckSpec("gpu.memory", "gpu", check_gpu_memory),
-    CheckSpec("gpu.thermal", "gpu", check_gpu_thermal),
-    CheckSpec("gpu.architecture", "gpu", check_gpu_architecture),
-    CheckSpec("gpu.pci_visibility", "gpu", check_pci_visibility),
-    CheckSpec("gpu.topology", "gpu", check_gpu_topology),
-    CheckSpec("permissions.device_nodes", "permissions", check_device_nodes),
-    CheckSpec("permissions.device_access", "permissions", check_device_access),
-    CheckSpec("driver.nouveau", "driver", check_nouveau),
-    CheckSpec("driver.multiple_packages", "driver", check_driver_packages),
-    CheckSpec("driver.dkms", "driver", check_dkms),
-    CheckSpec("toolkit.installed", "toolkit", check_toolkit_installed),
-    CheckSpec("toolkit.configured", "toolkit", check_toolkit_configured),
-    CheckSpec("toolkit.container_cli", "toolkit", check_container_cli),
-    CheckSpec("docker.installed", "docker", check_docker_installed),
-    CheckSpec("docker.daemon", "docker", check_docker_daemon),
-    CheckSpec("docker.nvidia_runtime", "docker", check_docker_runtime),
-    CheckSpec("dcgm.installed", "dcgm", check_dcgm_installed),
-    CheckSpec("dcgm.service", "dcgm", check_dcgm_service),
-    CheckSpec("dcgm.exporter", "dcgm", check_dcgm_exporter),
-    CheckSpec("storage.disk_space", "storage", check_disk_space),
-    CheckSpec("storage.memory", "storage", check_memory),
-    CheckSpec("network.interfaces", "network", check_network),
-    CheckSpec("container.gpu_access", "container", check_container_gpu_access),
+    CheckSpec(
+        "os.supported",
+        "os",
+        check_os_supported,
+        description="Host OS is a supported Ubuntu 22.04 or 24.04 LTS release.",
+        remediation=(
+            "Install Ubuntu 22.04 LTS or 24.04 LTS, or add a distro adapter for this release. "
+            "See docs/architecture.md."
+        ),
+    ),
+    CheckSpec(
+        "os.architecture",
+        "os",
+        check_architecture,
+        description="CPU architecture is x86_64 or aarch64.",
+        remediation="Use x86_64 or aarch64 hardware.",
+    ),
+    CheckSpec(
+        "os.kernel",
+        "os",
+        check_kernel,
+        description="Kernel version meets the Ubuntu LTS 5.15 baseline.",
+        remediation="Use the distribution kernel or a supported NVIDIA DKMS build.",
+        required=False,
+    ),
+    CheckSpec(
+        "gpu.nvidia_smi",
+        "gpu",
+        check_nvidia_smi,
+        description="nvidia-smi is installed and functional.",
+        remediation=(
+            "Install a supported NVIDIA data-center driver from the distribution or NVIDIA, "
+            "then re-run detect."
+        ),
+    ),
+    CheckSpec(
+        "gpu.devices_present",
+        "gpu",
+        check_gpus_present,
+        description="At least one NVIDIA GPU is visible to nvidia-smi.",
+        remediation=(
+            "Confirm physical GPUs, power, PCI enumeration, and driver binding. "
+            "Run 'lspci -D | grep -i nvidia' and 'nvidia-smi -L'."
+        ),
+    ),
+    CheckSpec(
+        "gpu.driver_loaded",
+        "driver",
+        check_driver_loaded,
+        description="A loaded NVIDIA driver version is reported.",
+        remediation=(
+            "Install the NVIDIA driver for this kernel, verify the nvidia kernel module "
+            "is loaded, then reboot if required."
+        ),
+    ),
+    CheckSpec(
+        "gpu.cuda_reported",
+        "cuda",
+        check_cuda_reported,
+        description="nvidia-smi reports a CUDA compatibility version.",
+        remediation="Inspect the nvidia-smi header and driver installation.",
+    ),
+    CheckSpec(
+        "gpu.memory",
+        "gpu",
+        check_gpu_memory,
+        description="GPU memory usage is below the configured threshold.",
+        remediation="Stop idle workloads or choose another node before deploying inference.",
+        required=False,
+    ),
+    CheckSpec(
+        "gpu.thermal",
+        "gpu",
+        check_gpu_thermal,
+        description="GPU temperatures and power draw are within limits.",
+        remediation="Check cooling, airflow, and GPU power configuration.",
+        required=False,
+    ),
+    CheckSpec(
+        "gpu.architecture",
+        "gpu",
+        check_gpu_architecture,
+        description="GPU compute capability is Volta (7.0) or newer.",
+        remediation="Prefer Volta (7.0) or newer GPUs for modern inference runtimes.",
+        required=False,
+    ),
+    CheckSpec(
+        "gpu.pci_visibility",
+        "gpu",
+        check_pci_visibility,
+        description="lspci GPU count matches the nvidia-smi GPU count.",
+        remediation="Check dmesg, driver binding, PCIe power, and IOMMU settings.",
+        required=False,
+    ),
+    CheckSpec(
+        "gpu.topology",
+        "gpu",
+        check_gpu_topology,
+        description="GPU interconnect topology is available from nvidia-smi.",
+        remediation=(
+            "Verify that 'nvidia-smi topo -m' succeeds; update the driver if topology "
+            "output is unavailable."
+        ),
+        required=False,
+    ),
+    CheckSpec(
+        "permissions.device_nodes",
+        "permissions",
+        check_device_nodes,
+        description="/dev/nvidia* device nodes exist when GPUs are visible.",
+        remediation="Reload the NVIDIA driver or reboot; check mknod/udev rules.",
+        condition="Linux with visible GPUs",
+    ),
+    CheckSpec(
+        "permissions.device_access",
+        "permissions",
+        check_device_access,
+        description="Current user can read and write NVIDIA device nodes.",
+        remediation=(
+            "Run privileged operations with sudo; for containers, use the NVIDIA runtime "
+            "and avoid changing device permissions manually."
+        ),
+        required=False,
+    ),
+    CheckSpec(
+        "driver.nouveau",
+        "driver",
+        check_nouveau,
+        description="The conflicting nouveau driver is not loaded.",
+        remediation=(
+            "Blacklist nouveau, rebuild the initramfs, reboot, and verify with "
+            "'lsmod | grep nouveau'."
+        ),
+        condition="Linux",
+    ),
+    CheckSpec(
+        "driver.multiple_packages",
+        "driver",
+        check_driver_packages,
+        description="Only one NVIDIA driver branch is installed.",
+        remediation=(
+            "Remove conflicting driver branches, keep one branch matching the kernel "
+            "module, and reboot before serving inference."
+        ),
+        condition="Linux with a known package inventory",
+    ),
+    CheckSpec(
+        "driver.dkms",
+        "driver",
+        check_dkms,
+        description="DKMS has no failed NVIDIA builds.",
+        remediation="Inspect /var/lib/dkms and /var/log/dkms; rebuild against the running kernel.",
+        required=False,
+    ),
+    CheckSpec(
+        "toolkit.installed",
+        "toolkit",
+        check_toolkit_installed,
+        description="NVIDIA Container Toolkit is installed.",
+        remediation=(
+            "Install it from the official NVIDIA repository: "
+            "https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html"
+        ),
+    ),
+    CheckSpec(
+        "toolkit.configured",
+        "toolkit",
+        check_toolkit_configured,
+        description="NVIDIA Docker runtime is registered in Docker.",
+        remediation="Run 'sudo nvidia-ctk runtime configure --runtime=docker' and restart Docker.",
+        condition="container toolkit installed",
+    ),
+    CheckSpec(
+        "toolkit.container_cli",
+        "toolkit",
+        check_container_cli,
+        description="nvidia-container-cli can inspect GPU visibility.",
+        remediation="Install the full nvidia-container-toolkit package set.",
+        required=False,
+    ),
+    CheckSpec(
+        "docker.installed",
+        "docker",
+        check_docker_installed,
+        description="Docker Engine is installed.",
+        remediation="Install Docker Engine from the official Docker repository for Ubuntu.",
+    ),
+    CheckSpec(
+        "docker.daemon",
+        "docker",
+        check_docker_daemon,
+        description="Docker daemon is reachable.",
+        remediation=(
+            "Start Docker with 'sudo systemctl enable --now docker'. If access is denied, "
+            "use sudo or add the operator to the docker group explicitly."
+        ),
+        condition="Docker installed",
+    ),
+    CheckSpec(
+        "docker.nvidia_runtime",
+        "docker",
+        check_docker_runtime,
+        description="Docker has the NVIDIA runtime registered.",
+        remediation="Run 'sudo nvidia-ctk runtime configure --runtime=docker' and restart Docker.",
+        condition="Docker installed",
+    ),
+    CheckSpec(
+        "dcgm.installed",
+        "dcgm",
+        check_dcgm_installed,
+        description="NVIDIA DCGM is installed for GPU health telemetry.",
+        remediation=(
+            "Install DCGM from the NVIDIA package repository: "
+            "https://docs.nvidia.com/datacenter/dcgm/latest/installation.html"
+        ),
+        required=False,
+    ),
+    CheckSpec(
+        "dcgm.service",
+        "dcgm",
+        check_dcgm_service,
+        description="nvidia-dcgm service is active.",
+        remediation="Inspect 'systemctl status nvidia-dcgm' and restart the service.",
+        required=False,
+    ),
+    CheckSpec(
+        "dcgm.exporter",
+        "dcgm",
+        check_dcgm_exporter,
+        description="DCGM Exporter is listening on port 9400.",
+        remediation=(
+            "Install the NVIDIA DCGM Exporter package and enable nvidia-dcgm-exporter, "
+            "or deploy the official exporter container with --gpus all."
+        ),
+        required=False,
+    ),
+    CheckSpec(
+        "storage.disk_space",
+        "storage",
+        check_disk_space,
+        description="Free space on the configured mount meets the threshold.",
+        remediation="Free disk space or configure a different model/cache location.",
+    ),
+    CheckSpec(
+        "storage.memory",
+        "storage",
+        check_memory,
+        description="Available host memory meets the threshold.",
+        remediation="Stop idle workloads or add memory before loading large models.",
+        required=False,
+    ),
+    CheckSpec(
+        "network.interfaces",
+        "network",
+        check_network,
+        description="At least one non-loopback network interface is up.",
+        remediation="Bring up a non-loopback network interface and verify its configuration.",
+        required=False,
+    ),
+    CheckSpec(
+        "container.gpu_access",
+        "container",
+        check_container_gpu_access,
+        description="A local container can see NVIDIA GPUs.",
+        remediation=(
+            "Verify the NVIDIA runtime, run 'nvidia-ctk runtime configure --runtime=docker', "
+            "and restart Docker. Pass a local image containing nvidia-smi; images are never "
+            "pulled automatically."
+        ),
+        condition="--container requested",
+    ),
 )
+
+
+def check_categories() -> tuple[str, ...]:
+    """Return every category in the registry, sorted deterministically."""
+
+    return tuple(sorted({spec.category for spec in CHECKS}))
+
+
+def check_catalogue(category: str | None = None) -> list[CheckCatalogueEntry]:
+    """Return check metadata ordered by category and stable check ID.
+
+    This only reads :data:`CHECKS`; it never constructs a context or probes the
+    host. Callers are responsible for rejecting unknown categories.
+    """
+
+    specs = sorted(CHECKS, key=lambda spec: (spec.category, spec.id))
+    normalized = category.strip().lower() if category else None
+    if normalized is not None:
+        specs = [spec for spec in specs if spec.category == normalized]
+    return [spec.catalogue_entry() for spec in specs]
 
 
 def run_checks(ctx: CheckContext) -> list[CheckResult]:

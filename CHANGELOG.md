@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `gpu-bootstrap checks [--json] [--category CATEGORY]` lists the validation
+  check catalogue with stable IDs, categories, required/optional severity,
+  descriptions, and remediation guidance without probing the host. Output is
+  deterministic and an unknown category exits `3`.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -42,5 +49,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apply mode requires `--yes`; destructive actions are refused without it.
 - Container validation never pulls images.
 
-[Unreleased]: https://github.com/oasabdul/gpu-node-bootstrap/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/oasabdul/gpu-node-bootstrap/releases/tag/v0.1.0
+[Unreleased]: https://github.com/oasabdul/GPU-Node-Bootstrap/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/oasabdul/GPU-Node-Bootstrap/releases/tag/v0.1.0

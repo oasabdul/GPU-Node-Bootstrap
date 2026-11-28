@@ -42,6 +42,46 @@ Sections are `gpu`, `os`, `software`, and `all`. An invalid section exits `3`.
 JSON sections include `schema_version`, `section`, host identity, and the
 requested payload; `all` returns the full `DiscoveryResult`.
 
+## `checks`
+
+```bash
+gpu-bootstrap checks
+gpu-bootstrap checks --json
+gpu-bootstrap checks --category gpu
+gpu-bootstrap checks --json --category docker
+```
+
+Lists the validation registry without discovering the host or loading
+configuration thresholds. IDs are stable, and every entry includes its
+category, `required`/`optional` severity, a short description, and remediation
+guidance. Checks are ordered by category, then ID. `--category` is
+case-insensitive; an unknown category exits `3` and prints the valid categories.
+
+JSON output includes `schema_version`, the normalized `category` (or `null`),
+`total`, and a `checks` array:
+
+```json
+{
+  "schema_version": "1.0",
+  "category": "gpu",
+  "total": 7,
+  "checks": [
+    {
+      "id": "gpu.devices_present",
+      "category": "gpu",
+      "required": true,
+      "severity": "required",
+      "condition": null,
+      "description": "At least one NVIDIA GPU is visible to nvidia-smi.",
+      "remediation": "Confirm physical GPUs, power, PCI enumeration, and driver binding. ..."
+    }
+  ]
+}
+```
+
+`condition` explains checks whose required severity depends on context, such as
+Docker being installed or `--container` being requested.
+
 ## `validate`
 
 ```bash

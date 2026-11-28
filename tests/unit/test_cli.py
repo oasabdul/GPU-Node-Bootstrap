@@ -12,6 +12,7 @@ import gpu_node_bootstrap.cli.main as cli_main
 from gpu_node_bootstrap.config import default_config
 from gpu_node_bootstrap.discovery import collect_discovery
 from gpu_node_bootstrap.errors import ConfigurationError
+from gpu_node_bootstrap.validation.checks import CHECKS
 from tests.support import (
     FIXED_NOW,
     build_full_host,
@@ -86,6 +87,86 @@ def test_cli_inspect_sections(monkeypatch):
     assert json.loads(os_result.stdout)["system"]["distro"] == "ubuntu"
     invalid = _run("inspect", "--section", "network")
     assert invalid.exit_code == 3
+
+
+def test_cli_checks_text_lists_registry_without_probing(monkeypatch):
+    def forbidden(options):
+        raise AssertionError("checks must not initialize a runtime or probe the host")
+
+    monkeypatch.setattr(cli_main, "create_runtime", forbidden)
+    result = _run("checks")
+    assert result.exit_code == 0
+    assert "GPU BOOTSTRAP CHECK CATALOGUE" in result.stdout
+    assert "Static registry only; the host was not probed." in result.stdout
+    assert f"{len(CHECKS)} check(s), all categories." in result.stdout
+    assert "os.supported" in result.stdout
+    assert "gpu.devices_present" in result.stdout
+    assert "container.gpu_access" in result.stdout
+    assert "required" in result.stdout
+    assert "optional" in result.stdout
+    assert "fix:" in result.stdout
+
+    filtered = _run("checks", "--category", "docker")
+    assert filtered.exit_code == 0
+    assert "docker.installed" in filtered.stdout
+    assert "docker.nvidia_runtime" in filtered.stdout
+    assert "gpu.nvidia_smi" not in filtered.stdout
+
+
+def test_cli_checks_json_shape_and_category_filter(monkeypatch):
+    def forbidden(options):
+        raise AssertionError("checks must not initialize a runtime or probe the host")
+
+    monkeypatch.setattr(cli_main, "create_runtime", forbidden)
+    result = _run("checks", "--json")
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["schema_version"] == "1.0"
+    assert payload["category"] is None
+    assert payload["total"] == len(payload["checks"]) == len(CHECKS)
+    ordering = [(check["category"], check["id"]) for check in payload["checks"]]
+    assert ordering == sorted(ordering)
+    assert len({check["id"] for check in payload["checks"]}) == len(CHECKS)
+    entry = next(check for check in payload["checks"] if check["id"] == "gpu.devices_present")
+    assert set(entry) == {
+        "id",
+        "category",
+        "required",
+        "severity",
+        "condition",
+        "description",
+        "remediation",
+    }
+    assert entry["category"] == "gpu"
+    assert entry["required"] is True
+    assert entry["severity"] == "required"
+    assert entry["description"]
+    assert entry["remediation"]
+    optional = next(check for check in payload["checks"] if check["id"] == "gpu.memory")
+    assert optional["required"] is False
+    assert optional["severity"] == "optional"
+
+    gpu = _run("checks", "--json", "--category", "GPU")
+    assert gpu.exit_code == 0
+    filtered = json.loads(gpu.stdout)
+    assert filtered["category"] == "gpu"
+    assert filtered["total"] == len(filtered["checks"]) > 0
+    assert {check["category"] for check in filtered["checks"]} == {"gpu"}
+    assert [check["id"] for check in filtered["checks"]] == sorted(
+        check["id"] for check in filtered["checks"]
+    )
+    assert len(filtered["checks"]) < len(payload["checks"])
+
+
+def test_cli_checks_unknown_category_exits_three(monkeypatch):
+    def forbidden(options):
+        raise AssertionError("checks must not initialize a runtime or probe the host")
+
+    monkeypatch.setattr(cli_main, "create_runtime", forbidden)
+    result = _run("checks", "--category", "not-a-category")
+    assert result.exit_code == 3
+    assert "unknown --category" in result.stderr
+    assert "gpu" in result.stderr
 
 
 def test_cli_validate_ready_and_not_ready(monkeypatch):

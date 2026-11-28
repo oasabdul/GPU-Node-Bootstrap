@@ -54,12 +54,17 @@ from gpu_node_bootstrap.reporting.json_report import (  # noqa: E402
 )
 from gpu_node_bootstrap.reporting.markdown import render_markdown  # noqa: E402
 from gpu_node_bootstrap.reporting.text import (  # noqa: E402
+    render_check_catalogue_text,
     render_config_validation,
     render_detection_text,
     render_doctor_text,
     render_inspect_text,
     render_report_text,
     render_validation_text,
+)
+from gpu_node_bootstrap.validation.checks import (  # noqa: E402
+    check_catalogue,
+    check_categories,
 )
 from gpu_node_bootstrap.validation.doctor import build_doctor_report  # noqa: E402
 from gpu_node_bootstrap.validation.engine import build_readiness_report  # noqa: E402
@@ -212,6 +217,36 @@ def inspect(
             print(render_json(result), end="")
     else:
         print(render_inspect_text(result, normalized), end="")
+
+
+@app.command("checks")
+def checks(
+    json_output: bool = typer.Option(False, "--json", help="Emit stable JSON."),
+    category: str | None = typer.Option(
+        None,
+        "--category",
+        help="Only list checks in CATEGORY (for example gpu, driver, or docker).",
+    ),
+) -> None:
+    """List available validation checks without probing the host."""
+
+    normalized = category.strip().lower() if category else None
+    known_categories = check_categories()
+    if normalized is not None and normalized not in known_categories:
+        _fail(
+            f"unknown --category {category!r}; choose one of: {', '.join(known_categories)}"
+        )
+    specs = check_catalogue(normalized)
+    if json_output:
+        payload = {
+            "schema_version": SCHEMA_VERSION,
+            "category": normalized,
+            "total": len(specs),
+            "checks": [spec.model_dump(mode="json") for spec in specs],
+        }
+        print(render_mapping_json(payload), end="")
+    else:
+        print(render_check_catalogue_text(specs, category=normalized), end="")
 
 
 @app.command("validate")

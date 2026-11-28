@@ -122,6 +122,18 @@ class CheckResult(BaseModel):
     required: bool = True
 
 
+class CheckCatalogueEntry(BaseModel):
+    """Static metadata for one validation check, without host evidence."""
+
+    id: str
+    category: str
+    required: bool
+    severity: Literal["required", "optional"]
+    condition: str | None = None
+    description: str
+    remediation: str
+
+
 class ReportSummary(BaseModel):
     total: int
     ok: int

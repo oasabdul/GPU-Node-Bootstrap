@@ -11,7 +11,7 @@
 
 Do not open a public issue for a vulnerability. Use the repository's private
 GitHub Security Advisory flow ("Security" → "Report a vulnerability") for the
-`oasabdul/gpu-node-bootstrap` repository. Include:
+`oasabdul/GPU-Node-Bootstrap` repository. Include:
 
 - affected version and command;
 - host platform and privilege level;

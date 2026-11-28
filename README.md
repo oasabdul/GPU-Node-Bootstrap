@@ -4,7 +4,7 @@ Discover, validate, configure, and report NVIDIA GPU node readiness for private 
 
 `gpu-node-bootstrap` is a read-only-first CLI for fresh Ubuntu GPU servers and existing production nodes. It uses the official NVIDIA, Docker, Ubuntu, and DCGM components rather than reimplementing drivers, CUDA, `nvidia-smi`, or telemetry. Every change is planned, logged, backed up where applicable, and requires `--yes`; every check carries evidence and remediation.
 
-[![CI](https://github.com/oasabdul/gpu-node-bootstrap/actions/workflows/ci.yml/badge.svg)](https://github.com/oasabdul/gpu-node-bootstrap/actions/workflows/ci.yml)
+[![CI](https://github.com/oasabdul/GPU-Node-Bootstrap/actions/workflows/ci.yml/badge.svg)](https://github.com/oasabdul/GPU-Node-Bootstrap/actions/workflows/ci.yml)
 
 > **Status:** `0.1.0`. Live detection works on Linux and macOS. Installation and configuration are implemented for Ubuntu 22.04/24.04 LTS only. Hardware-independent tests pass on macOS and Linux; NVIDIA hardware and real apt/Docker tests are opt-in.
 
@@ -25,6 +25,7 @@ It discovers hardware and software through injectable command runners, evaluates
 
 - **Read-only discovery** of OS, kernel, CPU, memory, disks, network interfaces, NVIDIA GPUs, PCI devices, driver, CUDA report, toolkit, Docker, DCGM, and exporter.
 - **30 evidence-backed readiness checks** with `ok`, `warning`, `error`, and `unknown` states, required/optional severity, remediation, and measured/derived basis.
+- **Check catalogue** via `gpu-bootstrap checks [--json] [--category CATEGORY]`: stable IDs, severity, descriptions, and remediation guidance without probing the host.
 - **Graceful hardware absence**: no tracebacks on CPU-only servers or macOS; missing tools become `unknown` or `error` checks.
 - **Machine-readable output** with a stable `schema_version` for CI and the deployment kit.
 - **Deterministic demo** (`report --demo`) that runs the real validation engine against a fixture, never touching the host.
@@ -70,6 +71,7 @@ uv run gpu-bootstrap validate --json || true
 Live read-only discovery:
 
 ```bash
+uv run gpu-bootstrap checks --category gpu
 uv run gpu-bootstrap detect --json
 uv run gpu-bootstrap inspect --section gpu
 uv run gpu-bootstrap validate
@@ -154,6 +156,7 @@ See [docs/configuration.md](docs/configuration.md) and [examples/config/gpu-boot
 |---|---|
 | `gpu-bootstrap detect [--json] [--output FILE]` | Read-only host/GPU/software discovery. |
 | `gpu-bootstrap inspect [--section gpu\|os\|software\|all] [--json]` | Detailed discovery sections. |
+| `gpu-bootstrap checks [--json] [--category CATEGORY]` | List validation checks, severity, and remediation without probing. |
 | `gpu-bootstrap validate [--json] [--strict] [--container]` | Readiness checks and exit code. |
 | `gpu-bootstrap install [--dry-run] [--yes] [--component ...]` | Plan/apply documented Ubuntu packages. |
 | `gpu-bootstrap configure [--dry-run] [--yes] [--component ...]` | Plan/apply runtime, DCGM, exporter configuration. |
