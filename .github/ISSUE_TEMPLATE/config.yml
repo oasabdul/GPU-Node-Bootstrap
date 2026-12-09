@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/oasabdul/GPU-Node-Bootstrap/blob/main/docs/troubleshooting.md
+    about: Check exit codes, check-specific remediation, and common host problems before opening an issue.
+  - name: Security policy
+    url: https://github.com/oasabdul/GPU-Node-Bootstrap/blob/main/SECURITY.md
+    about: Report vulnerabilities privately instead of opening a public issue.

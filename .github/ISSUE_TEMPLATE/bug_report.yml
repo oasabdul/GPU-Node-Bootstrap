@@ -1,0 +1,90 @@
+name: Bug report
+description: Report a reproducible defect in discovery, validation, reporting, or installation planning
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please remove credentials,
+        tokens, private host names, and other sensitive data before submitting.
+
+        If the issue is a security vulnerability, do not open a public issue.
+        Follow [SECURITY.md](https://github.com/oasabdul/GPU-Node-Bootstrap/blob/main/SECURITY.md)
+        instead.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong, and what did you expect instead?
+      placeholder: A concise description of the defect and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command, configuration, and observed result.
+      placeholder: |
+        1. Run `gpu-bootstrap ...`
+        2. Observe ...
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened? Reference the documented behavior if applicable.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include exit codes and the relevant error output.
+      placeholder: |
+        Exit code: 3
+        Error: ...
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and version, Python version, install method, and whether a GPU is present.
+      placeholder: |
+        OS: Ubuntu 24.04 LTS
+        Python: 3.12.4
+        Install: uv pip install -e '.[dev]'
+        GPU: 4 x NVIDIA H100 80GB HBM3, driver 570.124.06
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant output
+      description: |
+        Paste redacted output from `gpu-bootstrap --verbose validate --json`,
+        `gpu-bootstrap doctor --json`, or the failing command. Remove secrets and
+        private host names first.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety checks
+      options:
+        - label: I removed credentials, tokens, and private host names from this report.
+          required: true
+        - label: This report does not disclose a security vulnerability.
+          required: true
