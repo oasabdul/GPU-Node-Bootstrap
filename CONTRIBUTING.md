@@ -42,6 +42,16 @@ make demo
 make check
 ```
 
+Optional local hooks run the same Ruff checks before each commit:
+
+```bash
+uvx pre-commit install
+uvx pre-commit run --all-files
+```
+
+The hook configuration pins `ruff-check --fix` and `ruff-format`; CI still runs
+`ruff check .` without autofixes, so run `make lint` before pushing.
+
 ## Code style
 
 - `ruff` is the formatter and linter; `mypy src` must pass.
