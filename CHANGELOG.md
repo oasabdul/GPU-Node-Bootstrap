@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   descriptions, and remediation guidance without probing the host. Output is
   deterministic and an unknown category exits `3`.
 
+### Tests
+
+- Cover the CLI output-write failure path so an unwritable `--output` location
+  exits `3` with an actionable error instead of a traceback.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

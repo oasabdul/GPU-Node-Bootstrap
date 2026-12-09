@@ -220,7 +220,7 @@ uv run ruff check .
 uv run mypy src
 ```
 
-The default suite (131 tests on the reference environment) runs on macOS and Linux without NVIDIA hardware and without executing apt, Docker, systemctl, or nvidia-ctk changes. Installation tests assert command plans, dry-run safety, idempotency, backup/restore, and append-only logging with fake runners and filesystems. Integration and GPU suites are opt-in and excluded by markers.
+The default suite (more than 130 tests on the reference environment) runs on macOS and Linux without NVIDIA hardware and without executing apt, Docker, systemctl, or nvidia-ctk changes. Installation tests assert command plans, dry-run safety, idempotency, backup/restore, and append-only logging with fake runners and filesystems. Integration and GPU suites are opt-in and excluded by markers.
 
 Opt-in suites:
 

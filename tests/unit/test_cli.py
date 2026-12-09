@@ -74,6 +74,21 @@ def test_cli_detect_output_file(monkeypatch):
     assert json.loads(fs.files["/tmp/detect.json"])["gpus"][0]["name"].startswith("NVIDIA H100")
 
 
+def test_cli_detect_output_write_failure_exits_three(monkeypatch):
+    fake_runner, fs = build_full_host()
+    _patch_runtime(monkeypatch, fake_runner, fs)
+
+    def fail_write(*args, **kwargs):
+        raise OSError("read-only filesystem")
+
+    monkeypatch.setattr(fs, "write_text", fail_write)
+    result = _run("detect", "--json", "--output", "/readonly/detect.json")
+    assert result.exit_code == 3
+    assert "cannot write output file /readonly/detect.json" in result.stderr
+    assert "read-only filesystem" in result.stderr
+    assert fs.writes == []
+
+
 def test_cli_inspect_sections(monkeypatch):
     fake_runner, fs = build_full_host()
     _patch_runtime(monkeypatch, fake_runner, fs)
