@@ -35,7 +35,7 @@ system = ["psutil>=6.0,<8.0"]
 dev = [
   "pytest>=8.3,<9.0",
   "pytest-cov>=6.0,<8.0",
-  "ruff>=0.11,<0.15",
+  "ruff>=0.11,<0.18",
   "mypy>=1.14,<2.0",
   "types-PyYAML>=6.0.12",
 ]
