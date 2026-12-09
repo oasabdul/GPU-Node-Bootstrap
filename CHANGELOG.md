@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cover the CLI output-write failure path so an unwritable `--output` location
   exits `3` with an actionable error instead of a traceback.
 
+### Fixed
+
+- Reject a configuration path that exists but is a directory with a clear
+  "not a regular file" error instead of a generic read failure.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

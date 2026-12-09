@@ -207,6 +207,8 @@ def load_config(
     raw_text: str | None = None
     source: Literal["default", "file"]
     if path and fs.exists(path):
+        if not fs.is_file(path):
+            raise ConfigurationError(f"configuration path is not a regular file: {path}")
         raw_text = fs.read_text(path)
         if raw_text is None:
             raise ConfigurationError(f"cannot read configuration file: {path}")

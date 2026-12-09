@@ -141,3 +141,9 @@ def test_non_mapping_yaml_is_rejected():
     fs = FakeFileSystem(files={"/etc/gpu-bootstrap/config.yaml": "- a\n- b\n"})
     with pytest.raises(ConfigurationError, match="mapping"):
         load_config("/etc/gpu-bootstrap/config.yaml", fs, env={})
+
+
+def test_configuration_path_that_is_a_directory_is_rejected():
+    fs = FakeFileSystem(directories={"/etc/gpu-bootstrap/config.yaml"})
+    with pytest.raises(ConfigurationError, match="not a regular file"):
+        load_config("/etc/gpu-bootstrap/config.yaml", fs, env={})
